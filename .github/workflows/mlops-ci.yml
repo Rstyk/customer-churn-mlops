@@ -1,0 +1,66 @@
+name: MLOps CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-train-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -c constraints.txt
+
+      - name: Check Python syntax
+        run: python -m compileall src app tests
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Validate data
+        run: python src/validate_data.py
+
+      - name: Create processed data version
+        run: python src/version_data.py
+
+      - name: Train model smoke test
+        run: python src/train.py
+
+      - name: Prepare model for API
+        run: |
+          python - <<'PY'
+          import sys
+          import joblib
+          sys.path.insert(0, "src")
+
+          from data_preparation import load_data, prepare_features
+          from train_experiments import build_model
+          from sklearn.model_selection import train_test_split
+
+          df = load_data("data/processed/churn_v1.csv")
+          X, y = prepare_features(df)
+
+          X_train, X_test, y_train, y_test = train_test_split(
+              X, y, test_size=0.2, random_state=42, stratify=y
+          )
+
+          model = build_model("random_forest")
+          model.fit(X_train, y_train)
+          joblib.dump(model, "models/latest_model.joblib")
+          PY
+
+      - name: Build Docker image
+        run: docker build -t churn-api-ci:latest .
