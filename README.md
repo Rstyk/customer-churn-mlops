@@ -197,3 +197,23 @@ API використовує модель models/latest_model.joblib
 Для Docker використовується Python 3.14,
 а версії основних бібліотек задано у constraints.txt.
 
+## Лабораторна робота №5
+
+### CI/CD
+
+Проєкт використовує GitHub Actions workflow MLOps CI.
+
+Pipeline автоматично виконує:
+- встановлення залежностей;
+- перевірку синтаксису Python;
+- запуск автоматичних тестів;
+- валідацію даних;
+- створення версії датасету;
+- перевірку навчання моделі;
+- підготовку моделі для API;
+- збірку Docker-образу.
+
+Усі автоматичні перевірки пройшли успішно.
+
+![MLOps CI](https://github.com/Rstyk/customer-churn-mlops/actions/workflows/mlops-ci.yml/badge.svg)
+
