@@ -140,3 +140,60 @@ CustomerChurnClassifier, версія 1.
 Результати порівняння моделей збережено у
 reports/model_selection.md.
 
+## Лабораторна робота №4
+
+### Локальний запуск API
+
+```powershell
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Перевірка стану сервісу:
+http://127.0.0.1:8000/health
+
+Swagger UI:
+http://127.0.0.1:8000/docs
+
+### Прогнозування
+
+Приклад запиту збережено у файлі
+examples/predict_request.json.
+
+Для виконання прогнозу використовується POST /predict.
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d "@examples/predict_request.json"
+```
+
+### Запуск у Docker
+
+```powershell
+docker build -t churn-api:latest .
+docker run --rm -p 8000:8000 churn-api:latest
+```
+
+Перед запуском Docker потрібно зупинити локальний API.
+
+### Результати
+
+API успішно працює локально та в Docker.
+Отримано ймовірність відтоку клієнта 0.37
+та низький рівень ризику.
+
+### Обмеження
+
+API використовує модель models/latest_model.joblib
+із третьої лабораторної роботи.
+
+Модель зберігається локально. За її відсутності
+потрібно повторно навчити Random Forest.
+
+Колонки запиту узгоджуються з колонками моделі.
+Відсутні ознаки заповнюються нулями.
+Ідентифікатор клієнта не передається.
+Повний preprocessing pipeline не збережено,
+що може впливати на точність прогнозування.
+
+Для Docker використовується Python 3.14,
+а версії основних бібліотек задано у constraints.txt.
+
